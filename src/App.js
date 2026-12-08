@@ -1,9 +1,18 @@
+import './App.css';
+import Header from '../src/Components/Header';
+import Location from '../src/Components/Location';
+import Map from '../src/Components/Map';
+
 import React, { useState, useEffect, useCallback } from 'react';
 
 function App() {
   const [fetchedData, setFetchedData] = useState('');
   const [loaded, setLoaded] = useState(false);
   const [query, setQuery] = useState('8.8.8.8');
+
+  const writeInfo = (e) => {
+    setQuery(e.target.value);
+  };
 
   const sendAddress = useCallback(async () => {
     try {
@@ -42,3 +51,22 @@ function App() {
     sendAddress();
     setLoaded(true);
   }, [sendAddress]);
+
+  return (
+    <div className="App">
+      <header className="App-header">
+        <Header writeInfo={writeInfo} setQuery={setQuery} sendAddress={sendAddress} />
+      </header>
+
+      <main className="App-main">
+        <Location fetchedData={fetchedData} loaded={loaded} />
+      </main>
+
+      <footer className="App-footer">
+        <Map fetchedData={fetchedData} loaded={loaded} />
+      </footer>
+    </div>
+  );
+}
+
+export default App;
