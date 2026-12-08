@@ -11,9 +11,9 @@ function App() {
   const [query, setQuery] = useState('8.8.8.8');
 
   useEffect(() => {
-    sendAddress();
-    setLoaded(true);
-  }, []);
+  sendAddress();
+  setLoaded(true);
+}, [query]);
 
   const writeInfo = (e) => {
     setQuery(e.target.value);
