@@ -1,25 +1,11 @@
-import './App.css';
-import Header from '../src/Components/Header';
-import Location from '../src/Components/Location';
-import Map from '../src/Components/Map';
-
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 
 function App() {
   const [fetchedData, setFetchedData] = useState('');
   const [loaded, setLoaded] = useState(false);
   const [query, setQuery] = useState('8.8.8.8');
 
-  useEffect(() => {
-  sendAddress();
-  setLoaded(true);
-}, [query]);
-
-  const writeInfo = (e) => {
-    setQuery(e.target.value);
-  };
-
-  async function sendAddress() {
+  const sendAddress = useCallback(async () => {
     try {
       const response = await fetch(
         `https://ipwho.is/${encodeURIComponent(query.trim())}`
@@ -30,7 +16,6 @@ function App() {
         throw new Error(data.message || `Error ${response.status}`);
       }
 
-      // Mismo formato que geo.ipify
       setFetchedData({
         ip: data.ip,
         isp: data.connection?.isp,
@@ -51,25 +36,9 @@ function App() {
       console.error(error);
       alert('No se pudo buscar esa IP: ' + error.message);
     }
-  }
+  }, [query]);
 
-  return loaded ? (
-    <div className="App">
-      <header className="App-header">
-        <Header writeInfo={writeInfo} setQuery={setQuery} sendAddress={sendAddress} />
-      </header>
-
-      <main className="App-main">
-        <Location fetchedData={fetchedData} loaded={loaded} />
-      </main>
-
-      <footer className="App-footer">
-        <Map fetchedData={fetchedData} loaded={loaded} />
-      </footer>
-    </div>
-  ) : (
-    <p>Loading...</p>
-  );
-}
-
-export default App;
+  useEffect(() => {
+    sendAddress();
+    setLoaded(true);
+  }, [sendAddress]);
