@@ -1,5 +1,5 @@
 import React from 'react'
-import LocationStyles from "../Location.css"
+// import LocationStyles from "../Location.css"
 
 function Location({fetchedData,loaded}) {
 
