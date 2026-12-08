@@ -1,4 +1,3 @@
-// import logo from './logo.svg';
 import './App.css';
 import Header from '../src/Components/Header';
 import Location from '../src/Components/Location';
@@ -7,62 +6,57 @@ import Map from '../src/Components/Map';
 import React, { useState, useEffect } from 'react';
 
 function App() {
-  // const [addInfo, setAddInfo]= useState('')
-  const [fetchedData, setFetchedData]= useState('')
-  // let ip=addInfo;
-
+  const [fetchedData, setFetchedData] = useState('');
   const [loaded, setLoaded] = useState(false);
-  const [query, setQuery] = useState("8.8.8.8");
+  const [query, setQuery] = useState('8.8.8.8');
 
   useEffect(() => {
     sendAddress();
     setLoaded(true);
   }, []);
 
-  const writeInfo= (e)=>{
+  const writeInfo = (e) => {
     setQuery(e.target.value);
-    console.log(e.target.value,'write')
-      
-  }
+  };
 
-  // 193.197.148.126
-
-  // async function sendAddress (e){
-  //   // console.log('click')
-  //   console.log(addInfo,'ip')
-  //   setQuery(addInfo)
-  //   // let getRequest=`https://geo.ipify.org/api/v2/country?apiKey=at_GtNBEyJbiUiQWrhzOmqcDTyozDuzl&ipAddress=${ip}`
-
-  //   let getRequest=`https://geo.ipify.org/api/v2/country,city?apiKey=at_GtNBEyJbiUiQWrhzOmqcDTyozDuzl&ipAddress=${query}`
-
-  //    await fetch(getRequest)
-  // .then(response => response.json())
-  // .then(data => {
-  //   setFetchedData(data)  
-  //   console.log(data)
-  // })
-    
-
-    async function sendAddress() {
+  async function sendAddress() {
+    try {
       const response = await fetch(
-        `https://geo.ipify.org/api/v2/country,city?apiKey=at_GtNBEyJbiUiQWrhzOmqcDTyozDuzl&ipAddress=${query}`
+        `https://ipwho.is/${encodeURIComponent(query.trim())}`
       );
       const data = await response.json();
-      console.log(data);
-      setFetchedData(data);
-      console.log(data.location, 'location');
-    
 
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || `Error ${response.status}`);
+      }
 
-    document.querySelector('.ip-search').value=''
+      // Mismo formato que geo.ipify
+      setFetchedData({
+        ip: data.ip,
+        isp: data.connection?.isp,
+        location: {
+          country: data.country_code,
+          region: data.region,
+          city: data.city,
+          postalCode: data.postal,
+          lat: data.latitude,
+          lng: data.longitude,
+          timezone: data.timezone?.utc,
+        },
+      });
+
+      const input = document.querySelector('.ip-search');
+      if (input) input.value = '';
+    } catch (error) {
+      console.error(error);
+      alert('No se pudo buscar esa IP: ' + error.message);
+    }
   }
-
-
 
   return loaded ? (
     <div className="App">
       <header className="App-header">
-        <Header writeInfo={writeInfo} setQuery={setQuery} sendAddress={sendAddress}  />
+        <Header writeInfo={writeInfo} setQuery={setQuery} sendAddress={sendAddress} />
       </header>
 
       <main className="App-main">
@@ -70,12 +64,12 @@ function App() {
       </main>
 
       <footer className="App-footer">
-      <Map fetchedData={fetchedData} loaded={loaded} />
+        <Map fetchedData={fetchedData} loaded={loaded} />
       </footer>
     </div>
   ) : (
     <p>Loading...</p>
-    );
+  );
 }
 
 export default App;
