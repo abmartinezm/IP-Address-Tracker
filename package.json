@@ -7,12 +7,12 @@
     "@testing-library/jest-dom": "^5.17.0",
     "@testing-library/react": "^13.4.0",
     "@testing-library/user-event": "^13.5.0",
-    "leaflet": "0.7.7",
+    "leaflet": "1.9.4",                     // ✅ Version compatible with modern react-leaflet
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-leaflet": "^4.2.1",
     "react-leaflet-cluster": "^2.1.0",
-    "react-leaflet-marker-layer": "^0.1.4",
+    // "react-leaflet-marker-layer": "^0.1.4",   // ✖️ REMOVED (causa conflicto)
     "react-scripts": "5.0.1",
     "web-vitals": "^2.1.4"
   },
